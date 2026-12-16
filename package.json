@@ -1,3 +1,4 @@
+
 {
   "name": "babin-watch-party",
   "version": "1.0.0",
@@ -8,11 +9,7 @@
     "dev": "node --watch server.js"
   },
   "engines": {
-    "node": ">=20"
-    
-    "engines": {
-  "node": "22.x"
-},
+    "node": "22.x"
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",
