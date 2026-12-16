@@ -9,6 +9,10 @@
   },
   "engines": {
     "node": ">=20"
+    
+    "engines": {
+  "node": "22.x"
+},
   },
   "dependencies": {
     "better-sqlite3": "^11.7.0",
