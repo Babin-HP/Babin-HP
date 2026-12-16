@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b18">
+<title>بابین | تماشای گروهی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="ambient ambient-c"></div>
+<header class="topbar glass">
+  <a class="brand" href="#"><span class="brand-mark">◈</span><span>بابین</span><small>با هم تماشا کن</small></a>
+  <div class="top-actions"><span class="status"><i></i> سرویس آنلاین</span><button class="icon-btn" aria-label="اعلان‌ها">♢</button><div class="avatar me">م</div></div>
+</header>
+<main class="shell">
+  <section class="welcome">
+    <div><p class="eyebrow">YOUR PRIVATE CINEMA</p><h1>فیلم دیدن، وقتی <span>باهمیم</span> بهتره</h1><p class="sub">یه اتاق بساز، دوستات رو دعوت کن و هم‌زمان تماشا کنین.</p></div>
+    <div class="hero-orb"><div class="orb-ring"></div><div class="orb-core">▶</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div>
+  </section>
+  <section class="room-bar glass">
+    <div class="room-title"><span class="live-dot"></span><div><b>اتاق تماشای بابین</b><small>کد اتاق: <b id="roomCodeLabel">—</b></small></div></div>
+    <div class="room-stats"><span>♙ <b id="memberCount">4</b> نفر</span><span>◉ صوتی</span><span>↔ همگام</span></div>
+    <button class="invite-btn" id="inviteBtn">＋ دعوت دوستان</button>
+  </section>
+  <section class="workspace">
+    <div class="main-column">
+      <div class="video-card glass">
+        <div class="video-top"><span class="playing"><i></i> در حال پخش</span><span class="quality">1080p <b>⌄</b></span></div>
+        <div class="video-stage" id="videoStage">
+          <video id="roomVideo" playsinline controls controlslist="nodownload" style="display:none;width:100%;height:100%;object-fit:contain;background:#05060b"></video>
+          <div class="video-glow"></div><div class="film-art"><span class="film-kicker">TONIGHT'S PICK</span><strong>YOUR<br> NEXT<br><em>STORY</em></strong><span class="film-caption">A movie night together</span></div>
+          <button class="big-play" id="playBtn" aria-label="پخش">▶</button>
+          <div class="stage-bottom"><span>پیش‌نمایش پلیر</span><span>برای پخش، لینک ویدیو اضافه کن</span></div>
+        </div>
+        <div class="source-row"><input id="videoUrlInput" placeholder="لینک مستقیم MP4 یا HLS مجاز رو وارد کن"><button id="setVideoBtn">بارگذاری ویدیو</button></div>
+        <div class="player-controls"><button class="control" id="playSmall">▶</button><div class="timeline"><span></span></div><small>00:00 / 00:00</small><button class="control">⛶</button><button class="control">⚙</button></div>
+      </div>
+      <div class="reaction-row glass"><span class="reaction-label">واکنش سریع</span><div class="reactions">
+        <button>🫠</button><button>🥹</button><button>🛐</button><button>❤️‍🔥</button><button>😭</button><button>🤣</button><button>🙄</button><button>🥳</button><button>😵‍💫</button><button>🤯</button><button>☠️</button>
+      </div></div>
+      <div class="below-grid">
+        <section class="panel glass"><div class="panel-head"><div><p class="eyebrow">NOW IN ROOM</p><h3>آدمای اتاق</h3></div><span class="count-pill">۴ عضو</span></div>
+          <div class="people">
+            <div class="person"><div class="avatar av1">س</div><div><b>سارا</b><small>میزبان اتاق</small></div><span class="host-tag">میزبان</span></div>
+            <div class="person"><div class="avatar av2">م</div><div><b>محمد</b><small>در حال تماشا</small></div><span class="sound-bars">▂▅▃</span></div>
+            <div class="person"><div class="avatar av3">ع</div><div><b>علی</b><small>در حال تماشا</small><span class="muted-mic">♩</span></div></div>
+            <div class="person"><div class="avatar av4">ن</div><div><b>نیلوفر</b><small>در حال تماشا</small><span class="sound-bars">▂▅▃</span></div></div>
+          </div>
+        </section>
+        <section class="panel glass"><div class="panel-head"><div><p class="eyebrow">ROOM LINK</p><h3>دعوت به اتاق</h3></div><span class="link-icon">↗</span></div><p class="invite-copy">لینک اتاق رو بفرست تا بقیه هم به جمع اضافه بشن.</p><div class="copy-field"><span id="inviteUrlText">لینک دعوت بعد از ساخت اتاق</span><button id="copyBtn">کپی</button></div><small class="hint" id="copyHint">لینک دعوت بعد از ساخت اتاق نمایش داده می‌شه</small></section>
+      </div>
+    </div>
+    <aside class="side-column">
+      <section class="chat-panel glass">
+        <div class="tabs"><button class="tab active" data-tab="chat">گفت‌وگو</button><button class="tab" data-tab="manage">مدیریت اتاق</button><span class="tab-line"></span></div>
+        <div class="chat-tools"><div class="online"><i></i> ۴ نفر آنلاین</div><button class="mic-btn" id="micBtn"><span>♩</span> <b>میکروفون</b></button></div>
+        <div class="chat-content" id="chatContent">
+          <div class="chat-date">امشب · ۲۱:۴۰</div>
+          <div class="message"><div class="avatar av1 tiny">س</div><div><small>سارا <time>۲۱:۴۰</time></small><p>خب آماده‌این؟ 🍿</p></div></div>
+          <div class="message"><div class="avatar av2 tiny">م</div><div><small>محمد <time>۲۱:۴۱</time></small><p>بزن بریممم 😂</p></div></div>
+          <div class="message mine"><div class="avatar me tiny">م</div><div><small>من <time>۲۱:۴۱</time></small><p>صدا اوکیه؟</p></div></div>
+          <div class="message"><div class="avatar av3 tiny">ع</div><div><small>علی <time>۲۱:۴۲</time></small><p>آره عالیه 👌</p></div></div>
+        </div>
+        <div class="chat-compose"><button class="attach">＋</button><input id="chatInput" placeholder="پیامت رو بنویس..." maxlength="180"><button class="send" id="sendBtn">➤</button></div>
+      </section>
+      <section class="sound-panel glass"><div class="sound-title"><div><p class="eyebrow">VOICE CONTROL</p><b>صدای اعضا</b></div><span class="sound-live">LIVE</span></div>
+        <div class="volume-person"><span class="avatar av2 tiny">م</span><b>محمد</b><button class="mute" data-muted="false">◖))</button><input type="range" min="0" max="100" value="78"></div>
+        <div class="volume-person"><span class="avatar av3 tiny">ع</span><b>علی</b><button class="mute" data-muted="false">◖))</button><input type="range" min="0" max="100" value="55"></div>
+        <div class="volume-person"><span class="avatar av4 tiny">ن</span><b>نیلوفر</b><button class="mute" data-muted="false">◖))</button><input type="range" min="0" max="100" value="90"></div>
+        <small class="hint">تنظیم صدا فقط برای خودت اعمال می‌شه</small>
+      </section>
+    </aside>
+  </section>
+  <footer>ساخته‌شده برای شب‌های فیلم‌بینی <span>✦</span> بابین</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
+<script src="app.js"></script>
+</body></html>
