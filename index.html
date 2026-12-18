@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="parallax-scene" id="parallaxScene" aria-hidden="true">
@@ -35,7 +35,7 @@
     </nav>
     <div class="header-actions">
       <span class="service-status"><i></i> سرویس آنلاین</span>
-      <button class="header-create" id="headerCreateBtn">ساخت اتاق</button>
+      <button class="header-create" id="headerCreateBtn" type="button">ساخت اتاق</button>
     </div>
   </header>
 
@@ -47,8 +47,8 @@
           <h1>بعضی لحظه‌ها<br><span>با هم بودن</span> قشنگ‌تره</h1>
           <p class="hero-description">یه اتاق خصوصی بساز، دوستات رو دعوت کن و از هر جایی با هم فیلم ببینین</p>
           <div class="hero-buttons">
-            <button class="primary-button" id="heroCreateBtn"><span>✦</span>ساخت اتاق تماشا<b>←</b></button>
-            <button class="secondary-button" id="heroJoinBtn">ورود با کد دعوت</button>
+            <button class="primary-button" id="heroCreateBtn" type="button"><span>✦</span>ساخت اتاق تماشا<b>←</b></button>
+            <button class="secondary-button" id="heroJoinBtn" type="button">ورود با کد دعوت</button>
           </div>
           <div class="hero-meta"><span><i></i> تماشای هم‌زمان</span><span><i></i> گفت‌وگوی زنده</span><span><i></i> اتاق خصوصی</span></div>
         </div>
@@ -73,13 +73,13 @@
           <article class="start-card create-card">
             <div class="card-top"><span class="card-icon">✦</span><span class="card-number">01 / CREATE</span></div>
             <h3>اتاق جدید بساز</h3><p>اتاق خودت رو بساز، لینک دعوت بگیر و میزبان شب فیلم‌بینی باش.</p>
-            <button id="createRoomBtn" class="card-button">ساخت اتاق جدید <span>←</span></button>
+            <button id="createRoomBtn" class="card-button" type="button">ساخت اتاق جدید <span>←</span></button>
           </article>
           <article class="start-card join-card">
             <div class="card-top"><span class="card-icon">⌘</span><span class="card-number">02 / JOIN</span></div>
             <h3>ورود به اتاق</h3><p>کد دعوتی که دوستت فرستاده وارد کن و به تماشای گروهی ملحق شو.</p>
             <input id="joinCodeInput" class="join-input" placeholder="کد اتاق را وارد کن" maxlength="12" autocomplete="off">
-            <button id="joinRoomBtn" class="card-button">ورود به اتاق <span>←</span></button>
+            <button id="joinRoomBtn" class="card-button" type="button">ورود به اتاق <span>←</span></button>
           </article>
         </div>
       </section>
@@ -99,7 +99,7 @@
       <div class="room-topbar glass">
         <div class="room-heading"><span class="room-live-dot"></span><div><b class="room-name">اتاق تماشای بابین</b><small>کد اتاق: <strong id="roomCodeLabel">—</strong></small></div></div>
         <div class="room-top-stats"><span>♙ <b id="memberCount">0</b> نفر</span><span>◉ پخش همگام</span></div>
-        <button class="invite-button" id="inviteBtn">دعوت دوستان ↗</button>
+        <button class="invite-button" id="inviteBtn" type="button">دعوت دوستان ↗</button>
         <button class="leave-button" id="leaveBtn" type="button">خروج از اتاق</button>
       </div>
       <div class="room-layout">
@@ -110,13 +110,13 @@
               <video id="roomVideo" playsinline controls controlslist="nodownload"></video>
               <div class="video-placeholder" id="videoPlaceholder"><div class="placeholder-symbol">◈</div><h3>داستانت رو انتخاب کن</h3><p>لینک مستقیم ویدیوی مجاز MP4 یا HLS رو وارد کن</p></div>
             </div>
-            <div class="source-row"><input id="videoUrlInput" placeholder="لینک مستقیم MP4 یا HLS" autocomplete="off" dir="ltr"><button id="setVideoBtn">بارگذاری</button></div>
+            <div class="source-row"><input id="videoUrlInput" placeholder="لینک مستقیم MP4 یا HLS" autocomplete="off" dir="ltr"><button id="setVideoBtn" type="button">بارگذاری</button></div>
             <div class="player-note"><span>پخش برای همه اعضای اتاق همگام می‌شه</span><span>◈ BABIN</span></div>
           </section>
           <section class="reaction-panel glass"><span class="reaction-title">واکنش سریع</span><div class="reactions"><button type="button">🫠</button><button type="button">🥹</button><button type="button">❤️‍🔥</button><button type="button">😭</button><button type="button">🤣</button><button type="button">🙄</button><button type="button">🥳</button><button type="button">🤯</button><button type="button">☠️</button></div></section>
           <div class="room-bottom-grid">
             <section class="panel glass"><div class="panel-heading"><div><span class="section-eyebrow">IN THIS ROOM</span><h3>اعضای اتاق</h3></div><span class="small-count" id="peopleCount">0 عضو</span></div><div class="people"></div></section>
-            <section class="panel glass"><div class="panel-heading"><div><span class="section-eyebrow">INVITE FRIENDS</span><h3>لینک دعوت</h3></div><span class="invite-symbol">↗</span></div><p class="invite-description">لینک اتاقت رو کپی کن و برای دوستات بفرست.</p><div class="copy-field"><span id="inviteUrlText">لینک اتاق</span><button id="copyBtn">کپی</button></div></section>
+            <section class="panel glass"><div class="panel-heading"><div><span class="section-eyebrow">INVITE FRIENDS</span><h3>لینک دعوت</h3></div><span class="invite-symbol">↗</span></div><p class="invite-description">لینک اتاقت رو کپی کن و برای دوستات بفرست.</p><div class="copy-field"><span id="inviteUrlText">لینک اتاق</span><button id="copyBtn" type="button">کپی</button></div></section>
           </div>
         </div>
         <aside class="side-column">
@@ -124,7 +124,7 @@
             <div class="chat-tabs"><button class="tab active" data-tab="chat">گفت‌وگو</button><button class="tab" data-tab="manage">مدیریت</button><span class="tab-indicator"></span></div>
             <div class="chat-tools"><span class="online"><i></i><b class="online-count">0 نفر آنلاین</b></span><button class="mic-button" id="micBtn"><span>♩</span><b>میکروفون</b></button></div>
             <div class="chat-content" id="chatContent"></div>
-            <div class="chat-compose"><input id="chatInput" placeholder="پیامت رو بنویس..." maxlength="180"><button class="send-button" id="sendBtn" aria-label="ارسال پیام">➤</button></div>
+            <div class="chat-compose"><input id="chatInput" placeholder="پیامت رو بنویس..." maxlength="180"><button class="send-button" id="sendBtn" aria-label="ارسال پیام" type="button">➤</button></div>
           </section>
           <section class="sound-panel glass"><div class="sound-heading"><div><span class="section-eyebrow">VOICE CONTROL</span><h3>صدای اعضا</h3></div><span class="sound-live">LIVE</span></div><div class="voice-members"></div><small class="sound-hint">تنظیم صدا فقط برای خودت اعمال می‌شه</small></section>
         </aside>
@@ -135,9 +135,9 @@
 
   <div class="modal-backdrop" id="nameModal">
     <div class="name-modal glass">
-      <button class="modal-close" id="closeNameModal">×</button><span class="modal-symbol">◈</span><span class="section-eyebrow">WELCOME TO BABIN</span>
+      <button class="modal-close" id="closeNameModal" type="button">×</button><span class="modal-symbol">◈</span><span class="section-eyebrow">WELCOME TO BABIN</span>
       <h2 id="nameModalTitle">با چه اسمی وارد می‌شی؟</h2><p>اسمت رو وارد کن تا دوستات بشناسنَت</p>
-      <input id="nameInput" maxlength="24" placeholder="اسم نمایشی تو"><button class="primary-button modal-submit" id="nameSubmitBtn">ادامه <span>←</span></button>
+      <input id="nameInput" maxlength="24" placeholder="اسم نمایشی تو"><button class="primary-button modal-submit" id="nameSubmitBtn" type="button">ادامه <span>←</span></button>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -145,6 +145,6 @@
   <script src="config.js"></script>
   <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
