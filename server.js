@@ -988,4 +988,348 @@ io.on("connection", socket => {
 
     const playing = data.playing === true;
 
-    const updatedAt = n
+        const updatedAt = now();
+
+    db.prepare(`
+      UPDATE rooms
+      SET
+        video_url = ?,
+        playing = ?,
+        current_time = ?,
+        updated_at = ?,
+        last_active = ?
+      WHERE code = ?
+    `).run(
+      videoUrl,
+      playing ? 1 : 0,
+      currentTime,
+      updatedAt,
+      updatedAt,
+      room.code
+    );
+
+    emitState(room.code);
+
+    ack(callback, {
+      ok: true
+    });
+  });
+
+  // =============================
+  // ROOM PERMISSIONS
+  // =============================
+
+  socket.on("room:permissions", (data = {}, callback) => {
+    const member = memberFromSocket(socket);
+    const room = roomForSocket(socket);
+
+    if (!member || !room) {
+      return fail(callback, "وارد اتاق نشدی");
+    }
+
+    if (!isHost(member, room)) {
+      return fail(callback, "فقط میزبان می‌تونه دسترسی‌ها رو تغییر بده");
+    }
+
+    const targetId = String(data.memberId || "");
+    const target = memberRow(targetId);
+
+    if (!target || target.room_code !== room.code) {
+      return fail(callback, "عضو پیدا نشد");
+    }
+
+    const permissions = data.permissions || {};
+
+    const allowed = ["playback", "seek", "chat", "voice"];
+    const updates = {};
+
+    for (const key of allowed) {
+      if (typeof permissions[key] === "boolean") {
+        updates[key] = permissions[key] ? 1 : 0;
+      }
+    }
+
+    const keys = Object.keys(updates);
+
+    if (!keys.length) {
+      return fail(callback, "دسترسی معتبری ارسال نشده");
+    }
+
+    const sql = keys
+      .map(key => `${key} = ?`)
+      .join(", ");
+
+    db.prepare(`
+      UPDATE members
+      SET ${sql}
+      WHERE id = ? AND room_code = ?
+    `).run(
+      ...keys.map(key => updates[key]),
+      targetId,
+      room.code
+    );
+
+    emitState(room.code);
+
+    ack(callback, {
+      ok: true
+    });
+  });
+
+  // =============================
+  // KICK MEMBER
+  // =============================
+
+  socket.on("room:kick", (data = {}, callback) => {
+    const member = memberFromSocket(socket);
+    const room = roomForSocket(socket);
+
+    if (!member || !room) {
+      return fail(callback, "وارد اتاق نشدی");
+    }
+
+    if (!isHost(member, room)) {
+      return fail(callback, "فقط میزبان می‌تونه عضو حذف کنه");
+    }
+
+    const targetId = String(data.memberId || "");
+
+    if (!targetId || targetId === member.id) {
+      return fail(callback, "نمی‌تونی خودت رو حذف کنی");
+    }
+
+    const target = memberRow(targetId);
+
+    if (!target || target.room_code !== room.code) {
+      return fail(callback, "عضو پیدا نشد");
+    }
+
+    const targetSockets = activeSockets(targetId);
+
+    for (const targetSocket of targetSockets) {
+      targetSocket.data.auth = null;
+      targetSocket.leave(room.code);
+      targetSocket.emit("room:kicked");
+    }
+
+    db.prepare(`
+      DELETE FROM members
+      WHERE id = ? AND room_code = ?
+    `).run(targetId, room.code);
+
+    io.to(room.code).emit("voice:peer-left", {
+      id: targetId
+    });
+
+    io.to(room.code).emit("system:message", {
+      text: target.name + " از اتاق حذف شد"
+    });
+
+    emitState(room.code);
+    emitVoiceMembers(room.code);
+
+    ack(callback, {
+      ok: true
+    });
+  });
+
+  // =============================
+  // VOICE TOGGLE
+  // =============================
+
+  socket.on("voice:toggle", (data = {}, callback) => {
+    const member = memberFromSocket(socket);
+    const room = roomForSocket(socket);
+
+    if (!member || !room) {
+      return fail(callback, "وارد اتاق نشدی");
+    }
+
+    if (!hasPermission(member, "voice")) {
+      return fail(callback, "اجازه استفاده از ویس رو نداری");
+    }
+
+    const enabled = data.enabled === true;
+
+    db.prepare(`
+      UPDATE members
+      SET voice_enabled = ?
+      WHERE id = ?
+    `).run(
+      enabled ? 1 : 0,
+      member.id
+    );
+
+    if (!enabled) {
+      io.to(room.code).emit("voice:peer-left", {
+        id: member.id
+      });
+    }
+
+    emitVoiceMembers(room.code);
+    emitState(room.code);
+
+    ack(callback, {
+      ok: true,
+      enabled
+    });
+  });
+
+  // =============================
+  // WEBRTC SIGNALING
+  // =============================
+
+  socket.on("rtc:signal", (data = {}, callback) => {
+    const member = memberFromSocket(socket);
+    const room = roomForSocket(socket);
+
+    if (!member || !room) {
+      return fail(callback, "وارد اتاق نشدی");
+    }
+
+    if (!member.voice_enabled) {
+      return fail(callback, "اول ویس خودت رو فعال کن");
+    }
+
+    const targetId = String(data.to || "");
+
+    if (!targetId || targetId === member.id) {
+      return fail(callback, "مقصد معتبر نیست");
+    }
+
+    const target = memberRow(targetId);
+
+    if (
+      !target ||
+      target.room_code !== room.code ||
+      !target.online ||
+      !target.voice_enabled
+    ) {
+      return fail(callback, "عضو مقصد در ویس فعال نیست");
+    }
+
+    const payload = {
+      ...data,
+      from: member.id,
+      fromName: member.name
+    };
+
+    let delivered = false;
+
+    for (const targetSocket of activeSockets(targetId)) {
+      targetSocket.emit("rtc:signal", payload);
+      delivered = true;
+    }
+
+    if (!delivered) {
+      return fail(callback, "اتصال عضو مقصد پیدا نشد");
+    }
+
+    ack(callback, {
+      ok: true
+    });
+  });
+
+  // =============================
+  // REACTIONS
+  // =============================
+
+  socket.on("reaction:send", (data = {}, callback) => {
+    const member = memberFromSocket(socket);
+    const room = roomForSocket(socket);
+
+    if (!member || !room) {
+      return fail(callback, "وارد اتاق نشدی");
+    }
+
+    if (!allowRate(socket, "reaction", 8, 5000)) {
+      return fail(callback, "کمی صبر کن");
+    }
+
+    const reaction = String(data.reaction || "")
+      .trim()
+      .slice(0, 16);
+
+    if (!reaction) {
+      return fail(callback, "واکنش معتبر نیست");
+    }
+
+    io.to(room.code).emit("reaction:received", {
+      memberId: member.id,
+      name: member.name,
+      reaction,
+      at: now()
+    });
+
+    ack(callback, {
+      ok: true
+    });
+  });
+
+  // =============================
+  // DISCONNECT
+  // =============================
+
+  socket.on("disconnect", () => {
+    detachSocket(socket);
+  });
+});
+
+// ===============================
+// CLEANUP
+// ===============================
+
+const CLEANUP_INTERVAL = 60 * 60 * 1000;
+const ROOM_MAX_AGE = 14 * 24 * 60 * 60 * 1000;
+
+setInterval(() => {
+  try {
+    const cutoff = now() - ROOM_MAX_AGE;
+
+    db.prepare(`
+      DELETE FROM rooms
+      WHERE last_active < ?
+        AND NOT EXISTS (
+          SELECT 1
+          FROM members
+          WHERE members.room_code = rooms.code
+            AND members.online = 1
+        )
+    `).run(cutoff);
+  } catch (error) {
+    console.error("cleanup error:", error);
+  }
+}, CLEANUP_INTERVAL);
+
+// ===============================
+// START SERVER
+// ===============================
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`بابین API is running on port ${PORT}`);
+});
+
+// ===============================
+// GRACEFUL SHUTDOWN
+// ===============================
+
+function shutdown() {
+  console.log("Shutting down Babin API...");
+
+  server.close(() => {
+    try {
+      db.close();
+    } catch (error) {
+      console.error("Database close error:", error);
+    }
+
+    process.exit(0);
+  });
+
+  setTimeout(() => {
+    process.exit(1);
+  }, 10000).unref();
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
